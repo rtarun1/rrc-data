@@ -136,7 +136,7 @@ RUN sudo apt-get update && sudo apt-get install -y --no-install-recommends \
     vim \
     nano \
     tree \
-    python3.10-venv \
+    python3.12-venv \
     wget \
     ffmpeg=7:* \
     libsm6=2:* \
@@ -145,37 +145,47 @@ RUN sudo apt-get update && sudo apt-get install -y --no-install-recommends \
     ninja-build \
     gcc-10 \
     g++-10 \
+    libgoogle-glog-dev \
+    libgflags-dev \
+    libsuitesparse-dev \
     && sudo apt-get autoremove -y \
     && sudo apt-get clean -y \
     && sudo rm -rf /var/lib/apt/lists/*
 
 # Build and install Realsense-SDK
 WORKDIR /home/$USERNAME
-RUN git clone --depth=1 --progress https://github.com/IntelRealSense/librealsense.git --branch v2.56.2
-WORKDIR /home/$USERNAME/librealsense
-RUN sudo mkdir -p /etc/udev/rules.d && \
-    ./scripts/setup_udev_rules.sh \
-    ./scripts/patch-realsense-ubuntu-lts-hwe.sh 
-RUN mkdir build && cd build \
+RUN git clone --depth=1 --progress https://github.com/IntelRealSense/librealsense.git \
+    && cd librealsense \
+    && sudo mkdir -p /etc/udev/rules.d \
+    && ./scripts/setup_udev_rules.sh \
+    && ./scripts/patch-realsense-ubuntu-lts-hwe.sh \
+    && mkdir build && cd build \
     && cmake ../ \
-    && sudo make uninstall -j4 && make clean && make -j4 && sudo make install -j4
+    && sudo make uninstall -j4 && make clean && make -j$(nproc) && sudo make install -j$(nproc) \
+    && cd ../.. \
+    && sudo rm -rf librealsense
 
 # Build and install Livox-SDK2
 WORKDIR /home/$USERNAME
-RUN git clone --depth=1 --progress https://github.com/Livox-SDK/Livox-SDK2 
-RUN cd Livox-SDK2 \
-    && mkdir build \
-    && cd build \
-    && cmake .. && make -j \
-    && sudo make install -j4 \
-    && rm -rf /home/$USERNAME/Livox-SDK2
-
-RUN git clone --depth=1 https://github.com/koide3/small_gicp.git
-RUN cd small_gicp \
+RUN git clone --depth=1 --progress https://github.com/Livox-SDK/Livox-SDK2 \
+    && cd Livox-SDK2 \
     && mkdir build && cd build \
-    && cmake .. -DCMAKE_BUILD_TYPE=Release && make -j \
+    && cmake .. \
+    && make -j$(nproc) \
+    && sudo make install -j$(nproc) \
+    && cd ../.. \
+    && sudo rm -rf Livox-SDK2
+
+# Build and install small_gicp
+WORKDIR /home/$USERNAME
+RUN git clone --depth=1 https://github.com/koide3/small_gicp.git \
+    && cd small_gicp \
+    && mkdir build && cd build \
+    && cmake .. -DCMAKE_BUILD_TYPE=Release \
+    && make -j$(nproc) \
     && sudo make install \
-    && rm -rf /home/$USERNAME/small_gicp
+    && cd ../.. \
+    && sudo rm -rf small_gicp
 
 RUN curl -s --compressed "https://koide3.github.io/ppa/ubuntu2204/KEY.gpg" | gpg --dearmor | sudo tee /etc/apt/trusted.gpg.d/koide3_ppa.gpg >/dev/null  \
     && echo "deb [signed-by=/etc/apt/trusted.gpg.d/koide3_ppa.gpg] https://koide3.github.io/ppa/ubuntu2204 ./" | sudo tee /etc/apt/sources.list.d/koide3_ppa.list \
