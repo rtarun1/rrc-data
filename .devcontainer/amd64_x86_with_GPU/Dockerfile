@@ -136,7 +136,7 @@ RUN sudo apt-get update && sudo apt-get install -y --no-install-recommends \
     vim \
     nano \
     tree \
-    python3.12-venv \
+    python3.10-venv \
     wget \
     ffmpeg=7:* \
     libsm6=2:* \
