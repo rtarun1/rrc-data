@@ -156,12 +156,10 @@ RUN sudo apt-get update && sudo apt-get install -y --no-install-recommends \
 WORKDIR /home/$USERNAME
 RUN git clone --depth=1 --progress https://github.com/IntelRealSense/librealsense.git --branch v2.56.2 \
     && cd librealsense \
-    && sudo mkdir -p /etc/udev/rules.d \
-    && ./scripts/setup_udev_rules.sh \
-    && ./scripts/patch-realsense-ubuntu-lts-hwe.sh \
     && mkdir build && cd build \
-    && cmake ../ \
-    && sudo make uninstall -j4 && make clean && make -j$(nproc) && sudo make install -j$(nproc) \
+    && cmake ../ -DFORCE_RSUSB_BACKEND=ON -DCMAKE_BUILD_TYPE=Release \
+    && make -j$(nproc) \
+    && sudo make install \
     && cd ../.. \
     && sudo rm -rf librealsense
 
