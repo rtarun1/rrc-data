@@ -129,22 +129,6 @@ RUN sudo apt-get update \
     && sudo apt-get clean -y \
     && sudo rm -rf /var/lib/apt/lists/*
 
-# # Setup NVIDIA Container Toolkit for GPU access
-# RUN VULKAN_API_VERSION=$(dpkg -s libvulkan1 | grep -oP 'Version: [0-9|\.]+' | grep -oP '[0-9]+(\.[0-9]+)(\.[0-9]+)') && \
-#     sudo mkdir -pm755 /etc/vulkan/icd.d/ && \
-#     echo "{\
-#     \"file_format_version\" : \"1.0.0\",\
-#     \"ICD\": {\
-#         \"library_path\": \"libGLX_nvidia.so.0\",\
-#         \"api_version\" : \"${VULKAN_API_VERSION}\"\
-#     }}" | sudo tee /etc/vulkan/icd.d/nvidia_icd.json > /dev/null && \
-#     sudo mkdir -pm755 /usr/share/glvnd/egl_vendor.d/ && \
-#     echo "{\
-#     \"file_format_version\" : \"1.0.0\",\
-#     \"ICD\": {\
-#         \"library_path\": \"libEGL_nvidia.so.0\"\
-#     }}" | sudo tee /usr/share/glvnd/egl_vendor.d/10_nvidia.json > /dev/null
-
 # Build and install Realsense-SDK
 WORKDIR /home/$USERNAME
 RUN git clone --depth=1 --progress https://github.com/IntelRealSense/librealsense.git --branch v2.56.2

@@ -149,22 +149,6 @@ RUN sudo apt-get update && sudo apt-get install -y --no-install-recommends \
     && sudo apt-get clean -y \
     && sudo rm -rf /var/lib/apt/lists/*
 
-# Setup NVIDIA Container Toolkit for GPU access
-# RUN VULKAN_API_VERSION=$(dpkg -s libvulkan1 | grep -oP 'Version: [0-9|\.]+' | grep -oP '[0-9]+(\.[0-9]+)(\.[0-9]+)') && \
-#     sudo mkdir -pm755 /etc/vulkan/icd.d/ && \
-#     echo "{\
-#     \"file_format_version\" : \"1.0.0\",\
-#     \"ICD\": {\
-#         \"library_path\": \"libGLX_nvidia.so.0\",\
-#         \"api_version\" : \"${VULKAN_API_VERSION}\"\
-#     }}" | sudo tee /etc/vulkan/icd.d/nvidia_icd.json > /dev/null && \
-#     sudo mkdir -pm755 /usr/share/glvnd/egl_vendor.d/ && \
-#     echo "{\
-#     \"file_format_version\" : \"1.0.0\",\
-#     \"ICD\": {\
-#         \"library_path\": \"libEGL_nvidia.so.0\"\
-#     }}" | sudo tee /usr/share/glvnd/egl_vendor.d/10_nvidia.json > /dev/null
-
 # Build and install Realsense-SDK
 WORKDIR /home/$USERNAME
 RUN git clone --depth=1 --progress https://github.com/IntelRealSense/librealsense.git --branch v2.56.2
@@ -183,18 +167,30 @@ RUN cd Livox-SDK2 \
     && mkdir build \
     && cd build \
     && cmake .. && make -j \
-    && sudo make install -j4
+    && sudo make install -j4 \
+    && rm -rf /home/$USERNAME/Livox-SDK2
 
 RUN git clone --depth=1 https://github.com/koide3/small_gicp.git
 RUN cd small_gicp \
     && mkdir build && cd build \
     && cmake .. -DCMAKE_BUILD_TYPE=Release && make -j \
-    && sudo make install
+    && sudo make install \
+    && rm -rf /home/$USERNAME/small_gicp
 
 RUN curl -s --compressed "https://koide3.github.io/ppa/ubuntu2204/KEY.gpg" | gpg --dearmor | sudo tee /etc/apt/trusted.gpg.d/koide3_ppa.gpg >/dev/null  \
     && echo "deb [signed-by=/etc/apt/trusted.gpg.d/koide3_ppa.gpg] https://koide3.github.io/ppa/ubuntu2204 ./" | sudo tee /etc/apt/sources.list.d/koide3_ppa.list \
     && sudo apt update && sudo apt install -y libiridescence-dev libboost-all-dev libglfw3-dev libmetis-dev libgtsam-points-cuda12.2-dev \
     && sudo apt install -y ros-humble-glim-ros-cuda12.2
+
+RUN git clone https://github.com/ceres-solver/ceres-solver \
+    && cd ceres-solver \
+    && git checkout e47a42c2957951c9fafcca9995d9927e15557069 \
+    && mkdir build \
+    && cd build \
+    && cmake .. -DBUILD_EXAMPLES=OFF -DBUILD_TESTING=OFF -DBUILD_BENCHMARKS=OFF -DUSE_CUDA=OFF \
+    && make -j$(nproc) \
+    && sudo make install \
+    && rm -rf /home/$USERNAME/ceres-solver
 
 COPY rosPkgs.list /tmp/rosPkgs.list
 RUN sudo apt-get update \
