@@ -131,7 +131,7 @@ RUN sudo apt-get update \
 
 # Build and install Realsense-SDK
 WORKDIR /home/$USERNAME
-RUN git clone --depth=1 --progress https://github.com/IntelRealSense/librealsense.git \
+RUN git clone --depth=1 --progress https://github.com/IntelRealSense/librealsense.git --branch v2.56.2 \
     && cd librealsense \
     && sudo mkdir -p /etc/udev/rules.d \
     && ./scripts/setup_udev_rules.sh \

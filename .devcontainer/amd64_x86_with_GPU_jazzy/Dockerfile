@@ -106,13 +106,13 @@ RUN echo 'source /usr/share/bash-completion/bash_completion' | sudo tee -a ~/.ba
 RUN sudo apt-get update && sudo apt-get install -y --no-install-recommends \
     gnupg \
     software-properties-common \
-    libtiff5 \
+    libtiff-dev \
     libegl1 \
     libxext6 \
     libvulkan1 \
     freeglut3-dev \
     vulkan-tools \
-    libdc1394-25 \
+    libdc1394-dev \
     mesa-utils \
     libssl-dev \
     libusb-1.0-0-dev \
@@ -136,13 +136,10 @@ RUN sudo apt-get update && sudo apt-get install -y --no-install-recommends \
     tree \
     python3.12-venv \
     wget \
-    ffmpeg=7:* \
-    libsm6=2:* \
-    libxext6=2:* \
-    git=1:* \
+    ffmpeg \
+    libsm6 \
+    git \
     ninja-build \
-    gcc-10 \
-    g++-10 \
     libgoogle-glog-dev \
     libgflags-dev \
     libsuitesparse-dev \
