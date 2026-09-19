@@ -1,6 +1,6 @@
 {
     "name": "RRC Data collection Development on AMD64/x86 with GPU",
-    "image": "ghcr.io/rtarun1/rrc_data_gpu:v0.5",
+    "image": "ghcr.io/rtarun1/rrc_data_gpu:v0.7",
     "privileged": true,
     "workspaceMount": "source=${localWorkspaceFolder},target=/home/container_user/rrc_data/src,type=bind",
     "workspaceFolder": "/home/container_user/rrc_data/src",
@@ -58,17 +58,18 @@
     "runArgs": [
         "--privileged",
         "--gpus=all", // Comment this off if you don't have a GPU
-        "--cap-add=SYS_NICE",
-        "--ulimit=rtprio=99",
-        "--ulimit=rttime=-1",
+        // "--cap-add=SYS_NICE",
+        // "--ulimit=rtprio=99",
+        // "--ulimit=rttime=-1",
         // "--ulimit=memlock=8428281856",
-        "--cap-add=all",
-        "--security-opt=seccomp:unconfined",
-        "--security-opt=apparmor:unconfined",
+        // "--cap-add=all",
+        // "--security-opt=seccomp:unconfined",
+        // "--security-opt=apparmor:unconfined",
         // "--device=/dev/ttyACM0", // Motor driver only
         "--volume=/dev:/dev", // Realsense and Motor driver
         "--volume=/media:/media:rw",
         "--net=host",
+        "--shm-size=12g",
         "--ipc=host",
         "--env", "NVIDIA_DRIVER_CAPABILITIES=all"
     ],

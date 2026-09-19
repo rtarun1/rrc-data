@@ -21,7 +21,7 @@
 #include <pcl/io/pcd_io.h>
 #include <pcl/point_cloud.h>
 
-#include <cv_bridge/cv_bridge.h>
+#include <cv_bridge/cv_bridge.hpp>
 #include <opencv2/opencv.hpp>
 #include <opencv2/calib3d.hpp>
 
@@ -57,9 +57,9 @@ public:
 
         rmw_qos_profile_t qos_profile = rmw_qos_profile_sensor_data;
 
-        camera_sub_.subscribe(this, "/camera1/camera1/color/image_raw", qos_profile);
-        camera_info_sub_.subscribe(this, "/camera1/camera1/color/camera_info", qos_profile);
-        depth_sub_.subscribe(this, "/camera1/camera1/aligned_depth_to_color/image_raw", qos_profile);
+        camera_sub_.subscribe(this, "/camera/camera/color/image_raw", qos_profile);
+        camera_info_sub_.subscribe(this, "/camera/camera/color/camera_info", qos_profile);
+        depth_sub_.subscribe(this, "/camera/camera/aligned_depth_to_color/image_raw", qos_profile);
         pose_sub_.subscribe(this, "/glim_rosnode/lidar_pose_corrected", qos_profile);
 
         if (save_pcd_) {
@@ -204,17 +204,17 @@ private:
         );
 
         Eigen::Quaterniond q_ext(
-            -0.497015705287846,    // qw
-            0.49199556220557866,   // qx
-            -0.5042116957045895,   // qy
-            0.5066422025275273     // qz
+            0.5954519755619705,    // qw
+            -0.37399875383451087,   // qx
+            0.37489996228750916,   // qy
+            -0.6041621431423885     // qz
         );
         Eigen::Matrix4d T_ext = Eigen::Matrix4d::Identity();
         T_ext.block<3,3>(0,0) = q_ext.toRotationMatrix();
         T_ext.block<3,1>(0,3) = Eigen::Vector3d(
-            0.0594751875604552,    // tx
-            -0.015623875200303818, // ty
-            -0.04515392036142616   // tz
+            0.0666184693175495,    // tx
+            -0.03178777253374914, // ty
+            -0.033561752130565704   // tz
         );
 
         return T_orig * T_ext;

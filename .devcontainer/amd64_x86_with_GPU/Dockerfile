@@ -145,56 +145,59 @@ RUN sudo apt-get update && sudo apt-get install -y --no-install-recommends \
     ninja-build \
     gcc-10 \
     g++-10 \
+    libgoogle-glog-dev \
+    libgflags-dev \
+    libsuitesparse-dev \
     && sudo apt-get autoremove -y \
     && sudo apt-get clean -y \
     && sudo rm -rf /var/lib/apt/lists/*
 
-# Setup NVIDIA Container Toolkit for GPU access
-# RUN VULKAN_API_VERSION=$(dpkg -s libvulkan1 | grep -oP 'Version: [0-9|\.]+' | grep -oP '[0-9]+(\.[0-9]+)(\.[0-9]+)') && \
-#     sudo mkdir -pm755 /etc/vulkan/icd.d/ && \
-#     echo "{\
-#     \"file_format_version\" : \"1.0.0\",\
-#     \"ICD\": {\
-#         \"library_path\": \"libGLX_nvidia.so.0\",\
-#         \"api_version\" : \"${VULKAN_API_VERSION}\"\
-#     }}" | sudo tee /etc/vulkan/icd.d/nvidia_icd.json > /dev/null && \
-#     sudo mkdir -pm755 /usr/share/glvnd/egl_vendor.d/ && \
-#     echo "{\
-#     \"file_format_version\" : \"1.0.0\",\
-#     \"ICD\": {\
-#         \"library_path\": \"libEGL_nvidia.so.0\"\
-#     }}" | sudo tee /usr/share/glvnd/egl_vendor.d/10_nvidia.json > /dev/null
-
 # Build and install Realsense-SDK
 WORKDIR /home/$USERNAME
-RUN git clone --depth=1 --progress https://github.com/IntelRealSense/librealsense.git --branch v2.56.2
-WORKDIR /home/$USERNAME/librealsense
-RUN sudo mkdir -p /etc/udev/rules.d && \
-    ./scripts/setup_udev_rules.sh \
-    ./scripts/patch-realsense-ubuntu-lts-hwe.sh 
-RUN mkdir build && cd build \
-    && cmake ../ \
-    && sudo make uninstall -j4 && make clean && make -j4 && sudo make install -j4
+RUN git clone --depth=1 --progress https://github.com/IntelRealSense/librealsense.git --branch v2.56.2 \
+    && cd librealsense \
+    && mkdir build && cd build \
+    && cmake ../ -DFORCE_RSUSB_BACKEND=ON -DCMAKE_BUILD_TYPE=Release \
+    && make -j$(nproc) \
+    && sudo make install \
+    && cd ../.. \
+    && sudo rm -rf librealsense
 
 # Build and install Livox-SDK2
 WORKDIR /home/$USERNAME
-RUN git clone --depth=1 --progress https://github.com/Livox-SDK/Livox-SDK2 
-RUN cd Livox-SDK2 \
-    && mkdir build \
-    && cd build \
-    && cmake .. && make -j \
-    && sudo make install -j4
-
-RUN git clone --depth=1 https://github.com/koide3/small_gicp.git
-RUN cd small_gicp \
+RUN git clone --depth=1 --progress https://github.com/Livox-SDK/Livox-SDK2 \
+    && cd Livox-SDK2 \
     && mkdir build && cd build \
-    && cmake .. -DCMAKE_BUILD_TYPE=Release && make -j \
-    && sudo make install
+    && cmake .. \
+    && make -j$(nproc) \
+    && sudo make install -j$(nproc) \
+    && cd ../.. \
+    && sudo rm -rf Livox-SDK2
+
+# Build and install small_gicp
+WORKDIR /home/$USERNAME
+RUN git clone --depth=1 https://github.com/koide3/small_gicp.git \
+    && cd small_gicp \
+    && mkdir build && cd build \
+    && cmake .. -DCMAKE_BUILD_TYPE=Release \
+    && make -j$(nproc) \
+    && sudo make install \
+    && cd ../.. \
+    && sudo rm -rf small_gicp
 
 RUN curl -s --compressed "https://koide3.github.io/ppa/ubuntu2204/KEY.gpg" | gpg --dearmor | sudo tee /etc/apt/trusted.gpg.d/koide3_ppa.gpg >/dev/null  \
     && echo "deb [signed-by=/etc/apt/trusted.gpg.d/koide3_ppa.gpg] https://koide3.github.io/ppa/ubuntu2204 ./" | sudo tee /etc/apt/sources.list.d/koide3_ppa.list \
-    && sudo apt update && sudo apt install -y libiridescence-dev libboost-all-dev libglfw3-dev libmetis-dev libgtsam-points-cuda12.2-dev \
-    && sudo apt install -y ros-humble-glim-ros-cuda12.2
+    && sudo apt update && sudo apt install -y libiridescence-dev libboost-all-dev libglfw3-dev libmetis-dev libgtsam-points-cuda12.2-dev 
+
+RUN git clone https://github.com/ceres-solver/ceres-solver \
+    && cd ceres-solver \
+    && git checkout e47a42c2957951c9fafcca9995d9927e15557069 \
+    && mkdir build \
+    && cd build \
+    && cmake .. -DBUILD_EXAMPLES=OFF -DBUILD_TESTING=OFF -DBUILD_BENCHMARKS=OFF -DUSE_CUDA=OFF \
+    && make -j$(nproc) \
+    && sudo make install \
+    && rm -rf /home/$USERNAME/ceres-solver
 
 COPY rosPkgs.list /tmp/rosPkgs.list
 RUN sudo apt-get update \

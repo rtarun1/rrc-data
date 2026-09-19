@@ -1,8 +1,9 @@
 topics:
-  - /camera1/camera1/color/camera_info
-  - /camera1/camera1/color/image_raw
-  - /camera1/camera1/aligned_depth_to_color/image_raw
-  # - /camera1/camera1/depth/color/points
+  - /camera/camera/color/camera_info
+  - /camera/camera/color/image_raw
+  - /camera/camera/aligned_depth_to_color/image_raw
+  - /camera/camera/aligned_depth_to_color/camera_info
+  - /camera/camera/imu
+  - /camera/camera/extrinsics/depth_to_color
   - /livox/lidar
   - /livox/imu
-  # - /dlio/odom_node/pose
