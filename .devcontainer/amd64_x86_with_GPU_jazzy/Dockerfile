@@ -141,6 +141,14 @@ RUN sudo apt-get update && sudo apt-get install -y --no-install-recommends \
     libgoogle-glog-dev \
     libgflags-dev \
     libsuitesparse-dev \
+    libomp-dev \
+    libboost-all-dev \
+    libmetis-dev \
+    libfmt-dev \
+    libspdlog-dev \
+    libglm-dev \
+    libpng-dev \
+    libjpeg-dev \
     && sudo apt-get autoremove -y \
     && sudo apt-get clean -y \
     && sudo rm -rf /var/lib/apt/lists/*
@@ -167,6 +175,18 @@ RUN git clone --depth=1 --progress https://github.com/Livox-SDK/Livox-SDK2 \
     && cd ../.. \
     && sudo rm -rf Livox-SDK2
 
+WORKDIR /home/$USERNAME
+RUN git clone https://github.com/ceres-solver/ceres-solver \
+    && cd ceres-solver \
+    && git checkout e47a42c2957951c9fafcca9995d9927e15557069 \
+    && mkdir build \
+    && cd build \
+    && cmake .. -DBUILD_EXAMPLES=OFF -DBUILD_TESTING=OFF -DBUILD_BENCHMARKS=OFF -DUSE_CUDA=OFF \
+    && make -j$(nproc) \
+    && sudo make install \
+    && cd ../.. \
+    && sudo rm -rf ceres-solver
+
 # Build and install small_gicp
 WORKDIR /home/$USERNAME
 RUN git clone --depth=1 https://github.com/koide3/small_gicp.git \
@@ -178,20 +198,43 @@ RUN git clone --depth=1 https://github.com/koide3/small_gicp.git \
     && cd ../.. \
     && sudo rm -rf small_gicp
 
-RUN curl -s --compressed "https://koide3.github.io/ppa/ubuntu2404/KEY.gpg" | gpg --dearmor | sudo tee /etc/apt/trusted.gpg.d/koide3_ppa.gpg >/dev/null  \
-    && echo "deb [signed-by=/etc/apt/trusted.gpg.d/koide3_ppa.gpg] https://koide3.github.io/ppa/ubuntu2404 ./" | sudo tee /etc/apt/sources.list.d/koide3_ppa.list \
-    && sudo apt update && sudo apt install -y libiridescence-dev libboost-all-dev libglfw3-dev libmetis-dev libgtsam-points-cuda12.6-dev
-
-RUN git clone https://github.com/ceres-solver/ceres-solver \
-    && cd ceres-solver \
-    && git checkout e47a42c2957951c9fafcca9995d9927e15557069 \
-    && mkdir build \
-    && cd build \
-    && cmake .. -DBUILD_EXAMPLES=OFF -DBUILD_TESTING=OFF -DBUILD_BENCHMARKS=OFF -DUSE_CUDA=OFF \
+# Build and install GTSAM
+WORKDIR /home/$USERNAME
+RUN git clone https://github.com/borglab/gtsam \
+    && cd gtsam \
+    && git checkout 4.3a0 \
+    && mkdir build && cd build \
+    && cmake .. -DGTSAM_BUILD_EXAMPLES_ALWAYS=OFF \
+         -DGTSAM_BUILD_TESTS=OFF \
+         -DGTSAM_WITH_TBB=OFF \
+         -DGTSAM_USE_SYSTEM_EIGEN=ON \
+         -DGTSAM_BUILD_WITH_MARCH_NATIVE=OFF \
     && make -j$(nproc) \
     && sudo make install \
     && cd ../.. \
-    && sudo rm -rf ceres-solver
+    && sudo rm -rf gtsam
+
+WORKDIR /home/$USERNAME
+RUN git clone https://github.com/koide3/iridescence --recursive \
+    && cd iridescence \
+    && mkdir build && cd build \
+    && cmake .. -DCMAKE_BUILD_TYPE=Release \
+    && make -j$(nproc) \
+    && sudo make install \
+    && cd ../.. \
+    && sudo rm -rf iridescence
+
+WORKDIR /home/$USERNAME
+RUN git clone https://github.com/koide3/gtsam_points \
+    && cd gtsam_points \
+    && mkdir build && cd build \
+    && cmake .. -DBUILD_WITH_CUDA=ON \
+    && make -j$(nproc) \
+    && sudo make install \
+    && cd ../.. \
+    && sudo rm -rf gtsam_points
+
+RUN sudo ldconfig
 
 COPY rosPkgs.list /tmp/rosPkgs.list
 RUN sudo apt-get update \
