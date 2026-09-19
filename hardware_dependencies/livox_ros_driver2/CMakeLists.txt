@@ -3,12 +3,10 @@
 cmake_minimum_required(VERSION 3.14)
 project(livox_ros_driver2)
 
-# Default to C99
 if(NOT CMAKE_C_STANDARD)
   set(CMAKE_C_STANDARD 99)
 endif()
 
-# ROS 2 Humble requires C++17
 if(NOT CMAKE_CXX_STANDARD)
   set(CMAKE_CXX_STANDARD 17)
 endif()
@@ -19,15 +17,12 @@ if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   add_compile_options(-Wall -Wextra -Wpedantic -Wno-unused-parameter)
 endif()
 
-# Printf version info
 include(cmake/version.cmake)
 project(${PROJECT_NAME} VERSION ${LIVOX_ROS_DRIVER2_VERSION} LANGUAGES CXX)
 message(STATUS "${PROJECT_NAME} version: ${LIVOX_ROS_DRIVER2_VERSION}")
 
-# Add ROS Version MACRO
 add_definitions(-DBUILDING_ROS2)
 
-# find dependencies
 find_package(ament_cmake_auto REQUIRED)
 ament_auto_find_build_dependencies()
 find_package(PCL REQUIRED)
@@ -35,7 +30,6 @@ find_package(std_msgs REQUIRED)
 find_package(builtin_interfaces REQUIRED)
 find_package(rosidl_default_generators REQUIRED)
 
-# check apr
 find_package(PkgConfig)
 pkg_check_modules(APR apr-1)
 if (APR_FOUND)
@@ -43,7 +37,6 @@ if (APR_FOUND)
   message(${APR_LIBRARIES})
 endif (APR_FOUND)
 
-# generate custom msg headers
 set(LIVOX_INTERFACES livox_interfaces2)
 rosidl_generate_interfaces(${LIVOX_INTERFACES}
   "msg/CustomPoint.msg"
@@ -52,18 +45,15 @@ rosidl_generate_interfaces(${LIVOX_INTERFACES}
   LIBRARY_NAME ${PROJECT_NAME}
 )
 
-# make sure the livox_lidar_sdk_shared library is installed
 find_library(LIVOX_LIDAR_SDK_LIBRARY liblivox_lidar_sdk_shared.so /usr/local/lib REQUIRED)
 
 find_path(LIVOX_LIDAR_SDK_INCLUDE_DIR
   NAMES "livox_lidar_api.h" "livox_lidar_def.h"
   REQUIRED)
 
-# PCL library
 link_directories(${PCL_LIBRARY_DIRS})
 add_definitions(${PCL_DEFINITIONS})
 
-# livox ros2 driver target
 ament_auto_add_library(${PROJECT_NAME} SHARED
   src/livox_ros_driver2.cpp
   src/lddc.cpp
@@ -84,12 +74,10 @@ ament_auto_add_library(${PROJECT_NAME} SHARED
 
 target_include_directories(${PROJECT_NAME} PRIVATE ${livox_sdk_INCLUDE_DIRS})
 
-# ROS 2 Humble specific message linkage
 rosidl_get_typesupport_target(cpp_typesupport_target
   ${LIVOX_INTERFACES} "rosidl_typesupport_cpp")
 target_link_libraries(${PROJECT_NAME} "${cpp_typesupport_target}")
 
-# include file directory
 target_include_directories(${PROJECT_NAME} PUBLIC
   ${PCL_INCLUDE_DIRS}
   ${APR_INCLUDE_DIRS}
@@ -98,7 +86,6 @@ target_include_directories(${PROJECT_NAME} PUBLIC
   src
 )
 
-# link libraries
 target_link_libraries(${PROJECT_NAME}
   ${LIVOX_LIDAR_SDK_LIBRARY}
   ${PPT_LIBRARY}
@@ -119,5 +106,5 @@ endif()
 
 ament_auto_package(INSTALL_TO_SHARE
   config
-  launch_ROS2
+  launch
 )

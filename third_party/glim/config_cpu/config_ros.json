@@ -55,8 +55,8 @@
     "acc_scale": 9.80665, // Auto-detect if zero
     // TF config
     "imu_frame_id": "", // Auto-detect if blank
-    "lidar_frame_id": "", // Auto-detect if blank
-    "base_frame_id": "", // If blank, IMU frame ID is used
+    "lidar_frame_id": "lidar_frame", // Auto-detect if blank
+    "base_frame_id": "camera_link", // If blank, IMU frame ID is used
     "odom_frame_id": "odom",
     "map_frame_id": "map",
     "publish_imu2lidar": true,
@@ -71,7 +71,7 @@
     // Topics
     "imu_topic": "/livox/imu",
     "points_topic": "/livox/lidar",
-    "image_topic": "/camera1/camera1/color/image_raw",
+    "image_topic": "/camera/camera/color/image_raw",
     // QoS options
     "imu_qos": {
       "profile": "sensor_data",

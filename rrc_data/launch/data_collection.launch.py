@@ -27,20 +27,7 @@ from launch_xml.launch_description_sources import XMLLaunchDescriptionSource
 
 def generate_launch_description():
     launch_arguments = []
-    launch_arguments.append(
-        DeclareLaunchArgument(
-            'use_sim_time',
-            default_value='False',
-            description='Launch in simulation mode',
-        )
-    )
-    launch_arguments.append(
-        DeclareLaunchArgument(
-            'use_camera1',
-            default_value='True',
-            description='Launch Camera1',
-        )
-    )
+
     launch_arguments.append(
         DeclareLaunchArgument(
             'record',
@@ -49,8 +36,6 @@ def generate_launch_description():
         )
     )
 
-    use_sim_time = LaunchConfiguration("use_sim_time")
-    use_camera1 = LaunchConfiguration("use_camera1")
     record = LaunchConfiguration("record")
 
 
@@ -67,22 +52,21 @@ def generate_launch_description():
             ),
         ),
         launch_arguments={
-            'camera_name': "camera1",
-            'camera_namespace': "camera1",
             'align_depth.enable': 'true',
-            'device_type' : 'd455',
-            'enable_color' : 'true',
-            'enable_depth' : 'true',
-            'pointcloud.enable' : 'true',
-            'use_sim_time': use_sim_time,
+            'gyro_fps' : '200',
+            'accel_fps' : '100',
+            'enable_gyro' : 'true',
+            'enable_accel' : 'true',
+            'unite_imu_method' : "1",
+            'enable_sync': 'true',
+            'global_time_enabled': 'true'
         }.items(),
-        condition=IfCondition(use_camera1),
     )
 
     livox_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             PathJoinSubstitution(
-                [FindPackageShare("livox_ros_driver2"), "launch", "husky_mid360_launch.py"]
+                [FindPackageShare("livox_ros_driver2"), "launch", "msg_MID360s_launch.py"]
             ),
         ),
     )
@@ -104,7 +88,6 @@ def generate_launch_description():
             [package_path, '/launch/rosbag_recorder.launch.py']
         ),
         launch_arguments={
-            'use_sim_time': use_sim_time,
             'rosbag_storage_dir': rosbag_full_path,
         }.items(),
         condition=IfCondition(record),
