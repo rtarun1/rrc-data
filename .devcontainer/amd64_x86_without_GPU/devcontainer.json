@@ -1,9 +1,14 @@
 {
     "name": "RRC Data collection Development on AMD64/x86 without GPU",
-    "image": "ghcr.io/rtarun1/rrc_data_cpu:v0.7",
+    "build": {
+        "dockerfile": "Dockerfile",
+        "context": "."
+    },
+    "remoteUser": "ubuntu",
+    "updateRemoteUserUID": true,
     "privileged": true,
-    "workspaceMount": "source=${localWorkspaceFolder},target=/home/container_user/rrc_data/src,type=bind",
-    "workspaceFolder": "/home/container_user/rrc_data/src",
+    "workspaceMount": "source=${localWorkspaceFolder},target=/home/ubuntu/rrc_data/src,type=bind",
+    "workspaceFolder": "/home/ubuntu/rrc_data/src",
     "customizations": {
         "vscode": {
             "settings": {
@@ -14,7 +19,7 @@
                     "commands": [
                         {
                             "name": "Build WS",
-                            "cwd": "/home/container_user/rrc_data",
+                            "cwd": "/home/ubuntu/rrc_data",
                             "color": "aqua",
                             "singleInstance": true,
                             "command": "colcon build --symlink-install --parallel-workers 1 && source install/setup.bash"
@@ -41,13 +46,13 @@
     "containerEnv": {
         "DISPLAY": "${localEnv:DISPLAY}", // Needed for GUI try ":0" for windows
         "WAYLAND_DISPLAY": "${localEnv:WAYLAND_DISPLAY}",
-        "XDG_RUNTIME_DIR": "${localEnv:XDG_RUNTIME_DIR}",
+        // "XDG_RUNTIME_DIR": "${localEnv:XDG_RUNTIME_DIR}",
         // "PULSE_SERVER": "${localEnv:PULSE_SERVER}",
         "QT_X11_NO_MITSHM": "1",
         "LIBGL_ALWAYS_SOFTWARE": "1", // Needed for software rendering of opengl ( Comment this off if you face any lag in Gazebo )
         // "NVIDIA_DRIVER_CAPABILITIES": "all",
         // "NVIDIA_VISIBLE_DEVICES": "all",
-        "ROS_DOMAIN_ID": "80"
+        "ROS_DOMAIN_ID": "83"
         // "__NV_PRIME_RENDER_OFFLOAD": "1",
         // "__GLX_VENDOR_LIBRARY_NAME": "nvidia"
     },
@@ -68,6 +73,6 @@
         "--ipc=host",
         // "--env", "NVIDIA_DRIVER_CAPABILITIES=all"
     ],
-    "postStartCommand": "sudo chown -R container_user:container_user /home/container_user/rrc_data /run",
+    "postStartCommand": "sudo chown -R ubuntu:ubuntu /home/ubuntu/rrc_data",
     // "initializeCommand": "xhost +local:root"
 }
