@@ -110,7 +110,7 @@ def generate_launch_description():
     nodes = [
         camera1_launch,
         livox_launch,
-        rviz_node,
+        # rviz_node,
         # glim_node,
         rosbag_with_delay,
     ]
