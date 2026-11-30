@@ -116,9 +116,7 @@ RUN colcon mixin add default \
 # echo sources
 RUN echo 'source /usr/share/bash-completion/bash_completion' >> /home/$USERNAME/.bashrc && \
     echo 'source /usr/share/colcon_argcomplete/hook/colcon-argcomplete.bash' >> /home/$USERNAME/.bashrc && \
-    echo "source /opt/ros/${ROS_DISTRO}/setup.bash" >> /home/$USERNAME/.bashrc && \
-    echo 'eval "$(register-python-argcomplete3 ros2)"' >> /home/$USERNAME/.bashrc && \
-    echo 'eval "$(register-python-argcomplete3 colcon)"' >> /home/$USERNAME/.bashrc
+    echo "source /opt/ros/${ROS_DISTRO}/setup.bash" >> /home/$USERNAME/.bashrc 
 
 # Build and install Realsense-SDK
 WORKDIR /home/$USERNAME
