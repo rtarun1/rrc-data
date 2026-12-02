@@ -5,6 +5,7 @@
 #include <sstream>
 #include <vector>
 #include <string>
+#include <cstdint>
 
 #include <rclcpp/rclcpp.hpp>
 #include <sensor_msgs/msg/point_cloud2.hpp>
@@ -46,6 +47,7 @@ public:
         depth_dir_ = base_dir + "/depth/"; 
         pose_dir_ = base_dir + "/pose/";
         pose_ros_dir_ = base_dir + "/pose_lidar/";
+        time_errors_dir_ = base_dir + "/time_errors/";
 
         std::filesystem::create_directories(img_dir_);
         std::filesystem::create_directories(undistort_img_dir_);
@@ -54,12 +56,13 @@ public:
         std::filesystem::create_directories(depth_dir_);
         std::filesystem::create_directories(pose_dir_);
         std::filesystem::create_directories(pose_ros_dir_);
+        std::filesystem::create_directories(time_errors_dir_);
 
         rmw_qos_profile_t qos_profile = rmw_qos_profile_sensor_data;
 
-        camera_sub_.subscribe(this, "/camera/camera/color/image_raw", qos_profile);
-        camera_info_sub_.subscribe(this, "/camera/camera/color/camera_info", qos_profile);
-        depth_sub_.subscribe(this, "/camera/camera/aligned_depth_to_color/image_raw", qos_profile);
+        camera_sub_.subscribe(this, "/camera1/camera1/color/image_raw", qos_profile);
+        camera_info_sub_.subscribe(this, "/camera1/camera1/color/camera_info", qos_profile);
+        depth_sub_.subscribe(this, "/camera1/camera1/aligned_depth_to_color/image_raw", qos_profile);
         pose_sub_.subscribe(this, "/glim_rosnode/lidar_pose_corrected", qos_profile);
 
         if (save_pcd_) {
@@ -109,6 +112,9 @@ private:
 
             save_pcd(cloud_msg, pcd_dir_ + time_str + ".pcd");
             process_common_data(image_msg, pose_msg, info_msg, depth_msg, time_str);
+            save_time_errors(time_errors_dir_ + time_str + ".csv",
+                             cloud_msg->header.stamp.sec, cloud_msg->header.stamp.nanosec,
+                             image_msg, pose_msg, info_msg, depth_msg, cloud_msg);
         }
 
     void sync_callback4(
@@ -122,6 +128,9 @@ private:
             std::string time_str = get_time_string(image_msg->header.stamp.sec, image_msg->header.stamp.nanosec);
 
             process_common_data(image_msg, pose_msg, info_msg, depth_msg, time_str);
+            save_time_errors(time_errors_dir_ + time_str + ".csv",
+                             image_msg->header.stamp.sec, image_msg->header.stamp.nanosec,
+                             image_msg, pose_msg, info_msg, depth_msg);
         }
 
     void process_common_data(
@@ -143,6 +152,53 @@ private:
         std::ostringstream time_oss;
         time_oss << sec << "." << std::setw(9) << std::setfill('0') << nanosec;
         return time_oss.str();
+    }
+
+    // Convert a ROS header timestamp to an integer number of nanoseconds.
+    // Using integer arithmetic avoids floating-point precision loss.
+    int64_t timestamp_ns(int32_t sec, uint32_t nanosec) const {
+        return static_cast<int64_t>(sec) * 1000000000LL +
+               static_cast<int64_t>(nanosec);
+    }
+
+    void save_time_errors(
+        const std::string& filename,
+        int32_t reference_sec,
+        uint32_t reference_nanosec,
+        const sensor_msgs::msg::Image::ConstSharedPtr& image_msg,
+        const geometry_msgs::msg::PoseStamped::ConstSharedPtr& pose_msg,
+        const sensor_msgs::msg::CameraInfo::ConstSharedPtr& info_msg,
+        const sensor_msgs::msg::Image::ConstSharedPtr& depth_msg,
+        const sensor_msgs::msg::PointCloud2::ConstSharedPtr& cloud_msg = nullptr) {
+
+        std::ofstream file(filename);
+        if (!file.is_open()) {
+            RCLCPP_ERROR(this->get_logger(), "Failed to open timestamp report: %s", filename.c_str());
+            return;
+        }
+
+        const int64_t reference_ns = timestamp_ns(reference_sec, reference_nanosec);
+        file << "information,true timestamp,error\n";
+
+        auto write_row = [&](const std::string& information, int32_t sec, uint32_t nanosec) {
+            const int64_t true_ns = timestamp_ns(sec, nanosec);
+            const int64_t error_ns = true_ns - reference_ns;
+            file << information << "," << get_time_string(sec, nanosec)
+                 << "," << error_ns << "\n";
+        };
+
+        write_row("image", image_msg->header.stamp.sec, image_msg->header.stamp.nanosec);
+        write_row("image_undistorted", image_msg->header.stamp.sec, image_msg->header.stamp.nanosec);
+        write_row("depth", depth_msg->header.stamp.sec, depth_msg->header.stamp.nanosec);
+        write_row("calibration", info_msg->header.stamp.sec, info_msg->header.stamp.nanosec);
+        write_row("discoeff", info_msg->header.stamp.sec, info_msg->header.stamp.nanosec);
+        write_row("pose", pose_msg->header.stamp.sec, pose_msg->header.stamp.nanosec);
+        write_row("pose_lidar", pose_msg->header.stamp.sec, pose_msg->header.stamp.nanosec);
+        if (cloud_msg) {
+            write_row("pcd", cloud_msg->header.stamp.sec, cloud_msg->header.stamp.nanosec);
+        }
+
+        file.close();
     }
 
     void save_pcd(const sensor_msgs::msg::PointCloud2::ConstSharedPtr& msg, const std::string& filename) {
@@ -281,7 +337,7 @@ private:
     }
 
     bool save_pcd_;
-    std::string pcd_dir_, img_dir_, undistort_img_dir_, calib_dir_, depth_dir_, discoeff_dir_, pose_dir_, pose_ros_dir_;
+    std::string pcd_dir_, img_dir_, undistort_img_dir_, calib_dir_, depth_dir_, discoeff_dir_, pose_dir_, pose_ros_dir_, time_errors_dir_;
 
     message_filters::Subscriber<sensor_msgs::msg::PointCloud2> pc_sub_;
     message_filters::Subscriber<sensor_msgs::msg::Image> camera_sub_;
