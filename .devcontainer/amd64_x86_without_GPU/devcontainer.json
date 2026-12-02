@@ -1,5 +1,5 @@
 {
-    "name": "RRC Data collection Development on AMD64/x86 without GPU",
+    "name": "DS Rig x64 iGPU",
     "image": "ghcr.io/rtarun1/rrc_data_cpu_jazzy:v0.10",
     "remoteUser": "ubuntu",
     "updateRemoteUserUID": true,

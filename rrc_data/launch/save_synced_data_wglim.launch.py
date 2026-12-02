@@ -34,7 +34,7 @@ def generate_launch_description():
             )
         ),
         launch_arguments={
-            'bag_dir': "/home/container_user/rrc_data/src/records/2026-08-03_04-15-14/rosbag",
+            'bag_dir': "/home/ubuntu/rrc_data/src/records/2026-09-05_15-58-13/rosbag",
             'rviz': LaunchConfiguration('rviz'),
         }.items(),
     )
@@ -53,7 +53,7 @@ def generate_launch_description():
         name='glim_rosnode',
         parameters=[
         {
-            'config_path': '/home/container_user/rrc_data/src/third_party/glim/config_gpu'
+            'config_path': '/home/ubuntu/rrc_data/src/third_party/glim/config_cpu'
         }
     ],
         output='screen'
