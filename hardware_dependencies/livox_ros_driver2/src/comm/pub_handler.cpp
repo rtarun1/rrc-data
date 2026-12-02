@@ -97,6 +97,8 @@ void PubHandler::SetPointCloudsCallback(PointCloudsCallback cb, void* client_dat
 
 void PubHandler::OnLivoxLidarPointCloudCallback(uint32_t handle, const uint8_t dev_type,
                                                 LivoxLidarEthernetPacket *data, void *client_data) {
+  static int last_timestamp_type = -1;
+  
   PubHandler* self = (PubHandler*)client_data;
   if (!self) {
     return;
@@ -142,6 +144,12 @@ void PubHandler::OnLivoxLidarPointCloudCallback(uint32_t handle, const uint8_t d
   packet.point_interval = data->time_interval * 100 / data->dot_num;  //ns
   packet.time_stamp = GetEthPacketTimestamp(data->time_type,
                                             data->timestamp, sizeof(data->timestamp));
+  // log sync type to console as int
+  if (last_timestamp_type != data->time_type) {
+    std::cout << "timestamp type: " << static_cast<int>(data->time_type)
+              << std::endl;
+    last_timestamp_type = data->time_type;
+  }
   uint32_t length = data->length - sizeof(LivoxLidarEthernetPacket) + 1;
   packet.raw_data.insert(packet.raw_data.end(), data->data, data->data + length);
   {
