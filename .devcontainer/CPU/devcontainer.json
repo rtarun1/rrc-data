@@ -6,6 +6,9 @@
     "privileged": true,
     "workspaceMount": "source=${localWorkspaceFolder},target=/home/ubuntu/rrc_data/src,type=bind",
     "workspaceFolder": "/home/ubuntu/rrc_data/src",
+    "mounts": [
+        "source=/docker/scratch/datasets/rrc-iiith/nuc-bags,target=/home/ubuntu/rrc_data/src/records,type=bind"
+    ],
     "customizations": {
         "vscode": {
             "settings": {
