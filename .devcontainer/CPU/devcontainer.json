@@ -1,14 +1,14 @@
 {
-    "name": "DS Rig x64 iGPU",
-    "image": "ghcr.io/rtarun1/rrc_data_cpu_jazzy:v0.10",
+    "name": "DS Rig CPU",
+    "image": "ghcr.io/rtarun1/rrc_data_jazzy:cpu-v0.12",
     "remoteUser": "ubuntu",
     "updateRemoteUserUID": true,
     "privileged": true,
     "workspaceMount": "source=${localWorkspaceFolder},target=/home/ubuntu/rrc_data/src,type=bind",
     "workspaceFolder": "/home/ubuntu/rrc_data/src",
-    "mounts": [
-        "source=/docker/scratch/datasets/rrc-iiith/nuc-bags,target=/home/ubuntu/rrc_data/src/records,type=bind"
-    ],
+    // "mounts": [
+    //     "source=/docker/scratch/datasets/rrc-iiith/nuc-bags,target=/home/ubuntu/rrc_data/src/records,type=bind"
+    // ],
     "customizations": {
         "vscode": {
             "settings": {
