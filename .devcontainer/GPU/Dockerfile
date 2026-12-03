@@ -1,4 +1,4 @@
-FROM ubuntu:24.04
+FROM nvidia/cuda:13.0.3-devel-ubuntu24.04
 
 # basic args
 ARG ROS_DISTRO=jazzy
@@ -81,7 +81,7 @@ RUN apt-get update && apt-get install -q -y --no-install-recommends \
     nano \
     tree \
     git \
-    libiridescence-dev libboost-all-dev libglfw3-dev libmetis-dev libgtsam-points-dev \
+    libiridescence-dev libboost-all-dev libglfw3-dev libmetis-dev libgtsam-points-cuda12.6-dev \
     && rm -rf /var/lib/apt/lists/*
 
 # install ros2 packages
@@ -116,9 +116,7 @@ RUN colcon mixin add default \
 # echo sources
 RUN echo 'source /usr/share/bash-completion/bash_completion' >> /home/$USERNAME/.bashrc && \
     echo 'source /usr/share/colcon_argcomplete/hook/colcon-argcomplete.bash' >> /home/$USERNAME/.bashrc && \
-    echo "source /opt/ros/${ROS_DISTRO}/setup.bash" >> /home/$USERNAME/.bashrc && \
-    echo 'eval "$(register-python-argcomplete3 ros2)"' >> /home/$USERNAME/.bashrc && \
-    echo 'eval "$(register-python-argcomplete3 colcon)"' >> /home/$USERNAME/.bashrc
+    echo "source /opt/ros/${ROS_DISTRO}/setup.bash" >> /home/$USERNAME/.bashrc 
 
 # Build and install Realsense-SDK
 WORKDIR /home/$USERNAME
@@ -152,7 +150,6 @@ RUN git clone --depth=1 https://github.com/koide3/small_gicp.git \
     && make install \
     && cd ../.. \
     && rm -rf small_gicp
-
 
 RUN echo 'export TERM="xterm-256color"' | tee -a /home/$USERNAME/.bashrc > /dev/null && \
 echo "export PS1='\\[\\033[01;32m\\]\\u@\\h:\\[\\033[01;34m\\]\\w\\$\\[\\033[00m\\] '" | tee -a /home/$USERNAME/.bashrc > /dev/null
