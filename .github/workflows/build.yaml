@@ -56,7 +56,6 @@ jobs:
       build_context: ${{ matrix.config.build_context }}
       image_name: ${{ matrix.config.image_name }}
       image_version: ${{ matrix.config.image_version }}
-      runs_on: ${{ matrix.config.runs_on }}
       image_owner: ${{ needs.get-version.outputs.image_owner }}
       platforms: ${{ matrix.config.platforms }}
 
