@@ -14,6 +14,7 @@ jobs:
 
     outputs:
       image_version: ${{ steps.set_version.outputs.image_version }}
+      image_owner: ${{ steps.set_version.outputs.image_owner }}
 
     permissions:
       packages: write
@@ -28,6 +29,7 @@ jobs:
         id: set_version
         run: |
           echo "image_version=${{ github.ref_name }}" >> $GITHUB_OUTPUT
+          echo "image_owner=$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_OUTPUT"
 
 # Stage 1: RRCData images Ubuntu Noble
   Main_Builds:
@@ -36,31 +38,27 @@ jobs:
     permissions:
       packages: write
       contents: read
+      id-token: write
     strategy:
       matrix:
         config:
           - build_context: '.devcontainer/GPU'
             image_name: 'rrc_data_jazzy'
             image_version: "gpu-${{ needs.get-version.outputs.image_version }}"
-            runs_on: ubuntu-24.04
+            platforms: 'linux/amd64,linux/arm64'
           - build_context: '.devcontainer/CPU'
             image_name: 'rrc_data_jazzy'
             image_version: "cpu-${{ needs.get-version.outputs.image_version }}"
-            runs_on: ubuntu-24.04
-          - build_context: '.devcontainer/GPU'
-            image_name: 'rrc_data_jazzy'
-            image_version: "gpu-${{ needs.get-version.outputs.image_version }}"
-            runs_on: ubuntu-24.04-arm
-          - build_context: '.devcontainer/CPU'
-            image_name: 'rrc_data_jazzy'
-            image_version: "cpu-${{ needs.get-version.outputs.image_version }}"
-            runs_on: ubuntu-24.04-arm
+            platforms: 'linux/amd64,linux/arm64'
+
     uses: ./.github/workflows/build-workflow.yaml
     with:
       build_context: ${{ matrix.config.build_context }}
       image_name: ${{ matrix.config.image_name }}
       image_version: ${{ matrix.config.image_version }}
       runs_on: ${{ matrix.config.runs_on }}
+      image_owner: ${{ needs.get-version.outputs.image_owner }}
+      platforms: ${{ matrix.config.platforms }}
 
   # Stage 2: Create release
   # if the tag is v*, create a pre-release
