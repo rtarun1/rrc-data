@@ -21,7 +21,7 @@ def generate_launch_description():
                 os.path.join(rrc_data_share, 'launch', 'rosbag_play.launch.py')
             ),
             launch_arguments={
-                'bag_dir': "/home/container_user/rrc_data/src/records/2026-08-03_04-15-14/rosbag"
+                'bag_dir': "/home/ubuntu/rrc_data/src/records/2026-09-05_15-58-13/rosbag"
             }.items(),
         )
 
