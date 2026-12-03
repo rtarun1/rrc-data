@@ -1,4 +1,4 @@
-FROM nvidia/cuda:12.6.2-devel-ubuntu24.04
+FROM nvidia/cuda:13.0.3-devel-ubuntu24.04
 
 # basic args
 ARG ROS_DISTRO=jazzy
