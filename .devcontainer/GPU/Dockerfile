@@ -81,6 +81,10 @@ RUN apt-get update && apt-get install -q -y --no-install-recommends \
     nano \
     tree \
     git \
+    linuxptp \
+    ethtool \
+    tcpdump \
+    iproute2 \
     libiridescence-dev libboost-all-dev libglfw3-dev libmetis-dev libgtsam-points-cuda12.6-dev \
     && rm -rf /var/lib/apt/lists/*
 
