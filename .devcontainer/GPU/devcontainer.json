@@ -1,13 +1,15 @@
 {
-    "name": "RRC Data collection Development on AMD64/x86 with GPU",
-    "image": "ghcr.io/rtarun1/rrc_data_gpu:v0.7",
+    "name": "DS Rig GPU",
+    "image": "ghcr.io/rtarun1/rrc_data_jazzy:gpu-v0.12",
+    "remoteUser": "ubuntu",
     "privileged": true,
-    "workspaceMount": "source=${localWorkspaceFolder},target=/home/container_user/rrc_data/src,type=bind",
-    "workspaceFolder": "/home/container_user/rrc_data/src",
-    "mounts": [
-        "source=/tmp/.X11-unix,target=/tmp/.X11-unix,type=bind,consistency=cached",
-        "source=${localEnv:HOME}/.Xauthority,target=/root/.Xauthority,type=bind"
-    ],
+    "updateRemoteUserUID": true,
+    "workspaceMount": "source=${localWorkspaceFolder},target=/home/ubuntu/rrc_data/src,type=bind",
+    "workspaceFolder": "/home/ubuntu/rrc_data/src",
+    // "mounts": [
+    //     "source=/tmp/.X11-unix,target=/tmp/.X11-unix,type=bind,consistency=cached",
+    //     "source=${localEnv:HOME}/.Xauthority,target=/root/.Xauthority,type=bind"
+    // ],
     "customizations": {
         "vscode": {
             "settings": {
@@ -18,7 +20,7 @@
                     "commands": [
                         {
                             "name": "Build WS",
-                            "cwd": "/home/container_user/rrc_data",
+                            "cwd": "/home/ubuntu/rrc_data",
                             "color": "aqua",
                             "singleInstance": true,
                             "command": "colcon build --symlink-install --parallel-workers 1 && source install/setup.bash"
@@ -43,11 +45,11 @@
         }
     },
     "containerEnv": {
-        "DISPLAY": "${localEnv:DISPLAY}", // Needed for GUI try ":0" for windows
-        "WAYLAND_DISPLAY": "${localEnv:WAYLAND_DISPLAY}",
+        // "DISPLAY": "${localEnv:DISPLAY}", // Needed for GUI try ":0" for windows
+        // "WAYLAND_DISPLAY": "${localEnv:WAYLAND_DISPLAY}",
         "XDG_RUNTIME_DIR": "${localEnv:XDG_RUNTIME_DIR}",
         // "PULSE_SERVER": "${localEnv:PULSE_SERVER}",
-        "QT_X11_NO_MITSHM": "1",
+        // "QT_X11_NO_MITSHM": "1",
         // "LIBGL_ALWAYS_SOFTWARE": "1", // Needed for software rendering of opengl ( Comment this off if you face any lag in Gazebo )
         "NVIDIA_DRIVER_CAPABILITIES": "all",
         "NVIDIA_VISIBLE_DEVICES": "all",
@@ -56,23 +58,14 @@
         "__GLX_VENDOR_LIBRARY_NAME": "nvidia"
     },
     "runArgs": [
-        "--privileged",
         "--gpus=all", // Comment this off if you don't have a GPU
-        // "--cap-add=SYS_NICE",
-        // "--ulimit=rtprio=99",
-        // "--ulimit=rttime=-1",
-        // "--ulimit=memlock=8428281856",
-        // "--cap-add=all",
-        // "--security-opt=seccomp:unconfined",
-        // "--security-opt=apparmor:unconfined",
-        // "--device=/dev/ttyACM0", // Motor driver only
         "--volume=/dev:/dev", // Realsense and Motor driver
         "--volume=/media:/media:rw",
         "--net=host",
-        "--shm-size=12g",
         "--ipc=host",
-        "--env", "NVIDIA_DRIVER_CAPABILITIES=all"
+        "--runtime=nvidia"
     ],
-    "postStartCommand": "sudo chown -R container_user:container_user /home/container_user/rrc_data /run",
-    "initializeCommand": "xhost +local:root"
+    "postStartCommand": "sudo chown -R ubuntu:ubuntu /home/ubuntu/rrc_data",
+    "postCreateCommand": "bash  /home/ubuntu/rrc_data/src/scripts/post_create.sh"
+    // "initializeCommand": "xhost +local:root"
 }
