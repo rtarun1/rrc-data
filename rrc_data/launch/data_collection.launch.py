@@ -40,7 +40,7 @@ def generate_launch_description():
 
 
     get_current_timestamp = datetime.datetime.now().strftime('%Y-%m-%d_%H-%M-%S')
-    log_full_path = os.path.join('/home/container_user/rrc_data/src/records/', get_current_timestamp)
+    log_full_path = os.path.join('/home/ubuntu/rrc_data/src/records/', get_current_timestamp)
     rosbag_full_path = os.path.join(log_full_path, 'rosbag')
 
     package_path = get_package_share_directory('rrc_data')
@@ -52,14 +52,15 @@ def generate_launch_description():
             ),
         ),
         launch_arguments={
-            'align_depth.enable': 'true',
-            'gyro_fps' : '200',
-            'accel_fps' : '100',
-            'enable_gyro' : 'true',
-            'enable_accel' : 'true',
-            'unite_imu_method' : "1",
+            'enable_color': 'true',
+            'rgb_camera.color_profile': '848x480x30',  # or '1280x720x30'
+            'rgb_camera.color_format': 'RGB8',
+            'enable_depth': 'false',                    # set 'false' if you only need RGB + LiDAR
+            'depth_module.depth_profile': '848x480x30',
+            'align_depth.enable': 'false',             # set 'true' if you need depth aligned to color
+            'enable_infra': 'false',
             'enable_sync': 'true',
-            'global_time_enabled': 'true'
+            'depth_module.inter_cam_sync_mode': '3',
         }.items(),
     )
 
