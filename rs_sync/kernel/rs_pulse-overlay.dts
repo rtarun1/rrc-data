@@ -1,0 +1,17 @@
+/dts-v1/;
+/plugin/;
+
+/* Raspberry Pi 5: BCM GPIO17 is physical header pin 11. */
+/ {
+    compatible = "brcm,bcm2712";
+    fragment@0 {
+        target-path = "/";
+        __overlay__ {
+            rs_pulse_device {
+                compatible = "eccentricOrange,rs-pulse";
+                pulse-gpios = <&rp1_gpio 17 0>;
+                status = "okay";
+            };
+        };
+    };
+};
