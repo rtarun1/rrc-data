@@ -70,10 +70,10 @@
         "--volume=/dev:/dev", // Realsense and Motor driver
         "--volume=/media:/media:rw",
         "--net=host",
-        "--ipc=host",
+        "--ipc=host"
         // "--env", "NVIDIA_DRIVER_CAPABILITIES=all"
     ],
     "postStartCommand": "sudo chown -R ubuntu:ubuntu /home/ubuntu/rrc_data",
     "postCreateCommand": "bash  /home/ubuntu/rrc_data/src/scripts/post_create.sh"
-    // "initializeCommand": "xhost +local:root"
+    // ,"initializeCommand": "xhost +local:root"
 }
