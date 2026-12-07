@@ -53,7 +53,7 @@ def generate_launch_description():
         ),
         launch_arguments={
             'enable_color': 'true',
-            'rgb_camera.color_profile': '848x480x30',  # or '1280x720x30'
+            'rgb_camera.color_profile': '1280x720x30', 
             'rgb_camera.color_format': 'RGB8',
             'enable_depth': 'false',                    # set 'false' if you only need RGB + LiDAR
             'depth_module.depth_profile': '848x480x30',
