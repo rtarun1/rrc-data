@@ -1,6 +1,6 @@
 {
     "name": "DS Rig GPU",
-    "image": "ghcr.io/rtarun1/rrc_data_jazzy:gpu-v0.12",
+    "image": "ghcr.io/rtarun1/rrc_data_jazzy:gpu-v0.13",
     "remoteUser": "ubuntu",
     "privileged": true,
     "updateRemoteUserUID": true,
