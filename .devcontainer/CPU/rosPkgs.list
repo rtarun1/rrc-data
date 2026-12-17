@@ -22,3 +22,6 @@ ros-jazzy-imu-tools
 ros-jazzy-joint-state-publisher
 ros-jazzy-joint-state-publisher-gui
 ros-jazzy-glim-ros
+ros-jazzy-spinnaker-camera-driver
+ros-jazzy-image-transport-plugins
+ros-jazzy-image-proc
