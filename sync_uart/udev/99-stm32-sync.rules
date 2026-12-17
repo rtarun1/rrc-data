@@ -1,0 +1,2 @@
+# STM32 Virtual COM Port (USB CDC) - no serial number hardcoded
+SUBSYSTEM=="tty", ATTRS{idVendor}=="0483", ATTRS{idProduct}=="5740", MODE="0666", GROUP="dialout", SYMLINK+="stm32_sync"

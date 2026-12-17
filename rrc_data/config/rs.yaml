@@ -1,0 +1,6 @@
+rgb_camera.enable_auto_exposure: false
+rgb_camera.exposure: 100
+rgb_camera.gain: 64
+depth_module.enable_auto_exposure: false
+depth_module.exposure: 8500
+depth_module.gain: 16
