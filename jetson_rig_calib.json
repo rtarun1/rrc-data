@@ -1,0 +1,45 @@
+{
+  "camera": {
+    "camera_model": "plumb_bob",
+    "distortion_coeffs": [
+      -0.05420851334929466,
+      0.06216544285416603,
+      -4.471754073165357e-05,
+      0.0005589188076555729,
+      -0.019934317097067833
+    ],
+    "intrinsics": [
+      387.5398254394531,
+      386.8715515136719,
+      318.348876953125,
+      246.44204711914063
+    ]
+  },
+  "meta": {
+    "bag_names": [
+      "2026-12-17_20-07-36_calib",
+      "2026-12-17_20-12-02_calib",
+      "2026-12-17_20-13-00_calib",
+      "2026-12-17_20-14-20_calib",
+      "2026-12-17_20-16-00_calib",
+      "2026-12-17_20-18-06_calib",
+      "2026-12-17_20-19-10_calib"
+    ],
+    "camera_info_topic": "/camera/camera/color/camera_info",
+    "data_path": "/home/ubuntu/rrc_data/src/records/calib",
+    "image_topic": "/camera/camera/color/image_raw",
+    "intensity_channel": "intensity",
+    "points_topic": "/livox/lidar"
+  },
+  "results": {
+    "init_T_lidar_camera_auto": [
+      0.0678812503065392,
+      -0.018932683880330658,
+      -0.03132966869604878,
+      -0.35397537940287355,
+      0.35456048718025285,
+      -0.6168451976311087,
+      0.6070340137640823
+    ]
+  }
+}
