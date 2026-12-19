@@ -4,3 +4,6 @@
 [submodule "livox_rs_sync"]
 	path = livox_rs_sync
 	url = https://github.com/eccentricOrange/livox_rs_sync
+[submodule "third_party/realsense-ros"]
+	path = third_party/realsense-ros
+	url = https://github.com/IntelRealSense/realsense-ros.git

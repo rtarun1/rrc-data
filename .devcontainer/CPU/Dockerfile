@@ -124,12 +124,13 @@ RUN echo 'source /usr/share/bash-completion/bash_completion' >> /home/$USERNAME/
 
 # Build and install Realsense-SDK
 WORKDIR /home/$USERNAME
-RUN git clone --depth=1 --progress https://github.com/IntelRealSense/librealsense.git --branch v2.56.2 \
+RUN git clone --depth=1 --progress https://github.com/realsenseai/librealsense.git \
     && cd librealsense \
     && mkdir build && cd build \
     && cmake ../ -DFORCE_RSUSB_BACKEND=ON -DCMAKE_BUILD_TYPE=Release \
     && make -j$(nproc) \
     && make install \
+    && ldconfig \
     && cd ../.. \
     && rm -rf librealsense
 
