@@ -66,6 +66,11 @@ def generate_launch_description():
             'enable_infra': 'false',
             'enable_sync': 'true',
             'depth_module.inter_cam_sync_mode': '4',
+            'gyro_fps' : '200',
+            'accel_fps' : '100',
+            'enable_gyro' : 'true',
+            'enable_accel' : 'true',
+            'unite_imu_method' : "1",
         }.items(),
     )
 
@@ -116,7 +121,7 @@ def generate_launch_description():
     )
 
     rosbag_with_delay = TimerAction(
-        period=10.0,
+        period=15.0,
         actions=[rosbag_recorder_launch],
         condition=IfCondition(record),
     )
