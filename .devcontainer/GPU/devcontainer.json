@@ -1,15 +1,16 @@
 {
     "name": "DS Rig GPU",
-    "image": "ghcr.io/rtarun1/rrc_data_jazzy:gpu-v0.13",
+    "image": "ghcr.io/rtarun1/rrc_data_jazzy:gpu-v0.14",
     "remoteUser": "ubuntu",
     "privileged": true,
     "updateRemoteUserUID": true,
     "workspaceMount": "source=${localWorkspaceFolder},target=/home/ubuntu/rrc_data/src,type=bind",
     "workspaceFolder": "/home/ubuntu/rrc_data/src",
-    // "mounts": [
+    "mounts": [
+        "source=/srv/rosbags,target=/home/ubuntu/rrc_data/src/records,type=bind"
     //     "source=/tmp/.X11-unix,target=/tmp/.X11-unix,type=bind,consistency=cached",
     //     "source=${localEnv:HOME}/.Xauthority,target=/root/.Xauthority,type=bind"
-    // ],
+    ],
     "customizations": {
         "vscode": {
             "settings": {
