@@ -120,18 +120,18 @@ def generate_launch_description():
         arguments=['-d', get_package_share_directory('rrc_data') + '/rviz/data_collection.rviz'],
     )
 
-    rosbag_with_delay = TimerAction(
-        period=15.0,
-        actions=[rosbag_recorder_launch],
-        condition=IfCondition(record),
-    )
-
     sensors_with_delay = TimerAction(
         period=5.0,
         actions=[
             livox_launch,
             camera1_launch
         ],
+    )
+
+    rosbag_with_delay = TimerAction(
+        period=15.0,
+        actions=[rosbag_recorder_launch],
+        condition=IfCondition(record),
     )
 
     nodes = [
