@@ -1,2 +1,0 @@
-# Included for clarity; the kernel build reads kernel/Makefile.
-obj-m += rs_pulse.o
