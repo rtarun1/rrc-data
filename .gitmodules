@@ -1,3 +1,6 @@
 [submodule "third_party/direct_visual_lidar_calibration"]
 	path = third_party/direct_visual_lidar_calibration
 	url = https://github.com/rtarun1/direct_visual_lidar_calibration.git
+[submodule "third_party/realsense-ros"]
+	path = third_party/realsense-ros
+	url = https://github.com/IntelRealSense/realsense-ros.git
