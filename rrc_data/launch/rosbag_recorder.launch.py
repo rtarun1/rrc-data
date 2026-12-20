@@ -32,7 +32,7 @@ def generate_launch_description():
     )
     
     rosbag_storage_dir = LaunchConfiguration('rosbag_storage_dir')
-    rosbag_cmd = ['ros2', 'bag', 'record']
+    rosbag_cmd = ['ros2', 'bag', 'record', '--topics']
     
     if topics_for_recording:
         for topic in topics_for_recording:

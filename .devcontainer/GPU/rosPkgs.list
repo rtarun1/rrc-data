@@ -8,8 +8,6 @@ ros-jazzy-spatio-temporal-voxel-layer
 ros-jazzy-hardware-interface
 ros-jazzy-pcl-ros
 ros-jazzy-twist-stamper
-ros-jazzy-realsense2-camera
-ros-jazzy-realsense2-description
 ros-jazzy-velodyne-description
 ros-jazzy-lms1xx
 ros-jazzy-interactive-marker-twist-server
@@ -21,3 +19,7 @@ ros-jazzy-camera-info-manager
 ros-jazzy-imu-tools
 ros-jazzy-joint-state-publisher
 ros-jazzy-joint-state-publisher-gui
+ros-jazzy-glim-ros-cuda12.6
+ros-jazzy-spinnaker-camera-driver
+ros-jazzy-image-transport-plugins
+ros-jazzy-image-proc

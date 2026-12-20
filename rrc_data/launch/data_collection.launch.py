@@ -3,47 +3,50 @@ import datetime
 from launch import LaunchDescription
 from launch.actions import (
     IncludeLaunchDescription,
-    RegisterEventHandler,
-    Shutdown,
     DeclareLaunchArgument,
+    TimerAction,
 )
-from launch.actions import TimerAction
 from ament_index_python.packages import get_package_share_directory
-from launch.event_handlers import OnProcessExit, OnProcessStart
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import (
-    Command,
-    FindExecutable,
     PathJoinSubstitution,
     LaunchConfiguration,
-    NotSubstitution,
 )
-from launch.conditions import IfCondition, UnlessCondition
+from launch.conditions import IfCondition
 from launch_ros.actions import Node
-from launch_ros.parameter_descriptions import ParameterValue
 from launch_ros.substitutions import FindPackageShare
-from launch_xml.launch_description_sources import XMLLaunchDescriptionSource
 
 
 def generate_launch_description():
-    launch_arguments = []
-
-    launch_arguments.append(
+    launch_arguments = [
         DeclareLaunchArgument(
             'record',
             default_value='True',
             description='Record in rosbag'
         )
-    )
+    ]
 
     record = LaunchConfiguration("record")
 
-
     get_current_timestamp = datetime.datetime.now().strftime('%Y-%m-%d_%H-%M-%S')
-    log_full_path = os.path.join('/home/container_user/rrc_data/src/records/', get_current_timestamp)
+    log_full_path = os.path.join('/home/ubuntu/rrc_data/src/records/', get_current_timestamp)
     rosbag_full_path = os.path.join(log_full_path, 'rosbag')
 
     package_path = get_package_share_directory('rrc_data')
+
+    stm32_sync_launch = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            PathJoinSubstitution([
+                FindPackageShare('stm32_sync'),
+                'launch',
+                'stm32_sync.launch.py',
+            ])
+        ),
+        launch_arguments={
+            'device': '/dev/stm32_sync',
+            'enable_trig': 'false',
+        }.items(),
+    )
 
     camera1_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
@@ -52,15 +55,31 @@ def generate_launch_description():
             ),
         ),
         launch_arguments={
+            'enable_color': 'true',
+            'rgb_camera.color_profile': '640x480x60',
+            'rgb_camera.color_format': 'RGB8',
+            'rgb_camera.enable_auto_exposure': 'true',
+            'enable_depth': 'true',
+            'depth_module.depth_profile': '640x480x60',
+            'depth_module.enable_auto_exposure': 'true',
             'align_depth.enable': 'true',
+            'enable_infra': 'false',
+            'enable_sync': 'true',
+            'depth_module.inter_cam_sync_mode': '4',
             'gyro_fps' : '200',
             'accel_fps' : '100',
             'enable_gyro' : 'true',
             'enable_accel' : 'true',
             'unite_imu_method' : "1",
-            'enable_sync': 'true',
-            'global_time_enabled': 'true'
         }.items(),
+    )
+
+    blackfly_launch = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            PathJoinSubstitution(
+                [FindPackageShare("rrc_data"), "launch", "blackfly.launch.py"]
+            ),
+        ),
     )
 
     livox_launch = IncludeLaunchDescription(
@@ -72,16 +91,16 @@ def generate_launch_description():
     )
 
     glim_node = Node(
-            package='glim_ros',
-            executable='glim_rosnode',
-            name='glim_rosnode',
-            parameters=[
+        package='glim_ros',
+        executable='glim_rosnode',
+        name='glim_rosnode',
+        parameters=[
             {
-                'config_path': '/home/container_user/rrc_data/src/third_party/glim/config_cpu'
+                'config_path': '/home/ubuntu/rrc_data/src/third_party/glim/config_cpu'
             }
         ],
-            output='screen'
-        )
+        output='screen',
+    )
 
     rosbag_recorder_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
@@ -101,16 +120,26 @@ def generate_launch_description():
         arguments=['-d', get_package_share_directory('rrc_data') + '/rviz/data_collection.rviz'],
     )
 
-    rosbag_with_delay = TimerAction(
+    sensors_with_delay = TimerAction(
         period=5.0,
+        actions=[
+            livox_launch,
+            camera1_launch
+        ],
+    )
+
+    rosbag_with_delay = TimerAction(
+        period=15.0,
         actions=[rosbag_recorder_launch],
         condition=IfCondition(record),
     )
 
     nodes = [
-        camera1_launch,
-        livox_launch,
-        rviz_node,
+        stm32_sync_launch,
+        # blackfly_launch,
+        sensors_with_delay,
+        # camera1_launch,
+        # rviz_node,
         # glim_node,
         rosbag_with_delay,
     ]

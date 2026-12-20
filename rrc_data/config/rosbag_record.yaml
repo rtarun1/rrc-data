@@ -1,9 +1,18 @@
 topics:
   - /camera/camera/color/camera_info
   - /camera/camera/color/image_raw
+  - /camera/camera/color/metadata
   - /camera/camera/aligned_depth_to_color/image_raw
   - /camera/camera/aligned_depth_to_color/camera_info
-  - /camera/camera/imu
+  - /camera/camera/depth/metadata
   - /camera/camera/extrinsics/depth_to_color
+  - /camera/camera/imu
+  - /camera/camera/accel/imu_info
+  - /camera/camera/accel/metadata
+  - /camera/camera/gyro/imu_info
+  - /camera/camera/gyro/metadata
   - /livox/lidar
   - /livox/imu
+  # - /blackfly/image_raw
+  # - /blackfly/image_raw/camera_info
+  # - /blackfly/meta
