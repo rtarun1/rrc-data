@@ -13,6 +13,6 @@ topics:
   - /camera/camera/gyro/metadata
   - /livox/lidar
   - /livox/imu
-  - /blackfly/image_raw
-  - /blackfly/image_raw/camera_info
-  - /blackfly/meta
+  # - /blackfly/image_raw
+  # - /blackfly/image_raw/camera_info
+  # - /blackfly/meta
